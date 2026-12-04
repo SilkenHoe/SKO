@@ -683,7 +683,7 @@ function render(){
  const PC=cur?pal(cur):['#6d5bd0','#8a5bd0','#5b6dd0'];
  R.style.setProperty('--c1',PC[0]);R.style.setProperty('--c2',PC[1]);R.style.setProperty('--c3',PC[2]);R.style.setProperty('--accfg',fgFor(PC[0]));
  /* navigation */
- $('#nav').innerHTML='<div class="navtop"><button class="btn sm" data-navx>✕ Close</button></div>'+names.map(s=>{
+ $('#nav').innerHTML='<div class="navtop"><button class="btn sm" data-dmod style="margin-right:auto">Data backup</button><button class="btn sm" data-navx>✕ Close</button></div>'+names.map(s=>{
   const sc=g[s],nA=num(sc).length,open=s===cur&&!!col[kO(s)],p=pal(s),ic=(info[s]||{}).icon;
   let h=`<div class="sc${s===cur?' on':''}" draggable="true" style="--r1:${p[0]};--r2:${p[1]};--r3:${p[2]};--rf:${fgFor(p[0])}"><button class="t" data-sc="${q(s)}" title="Click: open · second click: arcs · right-click: options">${safe(ic)?`<i class="ni" style="background-image:url(${q(JSON.stringify(ic))})"></i>`:''}<span class="nm">${esc(s)}</span><span class="n">${nA}</span><i class="chev">${open?'▾':'▸'}</i></button>`;
   if(open){
@@ -847,7 +847,7 @@ function delArc(s,arc){modal('Delete '+arcFull(s,arc)+' from “'+s+'”?',[],()
 
 /* ---------- clicks ---------- */
 document.addEventListener('click',e=>{
- const t=e.target.closest('[data-sc],[data-tg],[data-go],[data-del],[data-es],[data-ea],[data-ev],[data-ei],[data-c],[data-navx],[data-na],[data-nr],[data-ia],[data-da],[data-nsc],[data-xv],[data-tab],[data-zoom],[data-sec],[data-xf]');if(!t||t.closest('#modal'))return;
+ const t=e.target.closest('[data-sc],[data-tg],[data-go],[data-del],[data-es],[data-ea],[data-ev],[data-ei],[data-c],[data-navx],[data-na],[data-nr],[data-ia],[data-da],[data-nsc],[data-xv],[data-tab],[data-zoom],[data-sec],[data-xf],[data-dmod]');if(!t||t.closest('#modal'))return;
  const d=t.dataset;
  if(d.sc!==undefined){const s=d.sc;let sw=false;if(s===cur)col[kO(s)]=!col[kO(s)];else{cur=s;wantCur=null;delete col[kO(s)];$('#main').scrollTop=0;document.body.classList.remove('nav');sw=true}delArm=null;save();render();if(sw)restoreProg()}
  else if(d.tg!==undefined){keep(()=>{col[d.tg]=!col[d.tg];save()})}
@@ -860,6 +860,7 @@ document.addEventListener('click',e=>{
  else if(d.sec!==undefined)secView(+d.sec);
  else if(d.xf!==undefined)exportOne(cur);
  else if(d.navx!==undefined)document.body.classList.remove('nav');
+ else if(d.dmod!==undefined){document.body.classList.remove('nav');dataModal()}
  else if(d.na!==undefined)newAct(cur,d.na===''?null:+d.na);
  else if(d.nr!==undefined)newAct(cur,'new');
  else if(d.ia!==undefined)importArc(cur);
@@ -1264,6 +1265,7 @@ ${arcBox}${sec('chars','Characters')}${sec('places','Places')}${sec('sec','Secon
 /* ---------- data backup ---------- */
 const payload=()=>JSON.stringify({v:2,savedAt,lib,colors,alias,order,info},null,1);
 async function exportData(){
+ savedAt=Date.now();lastSnap=snap();idbSoon();savePrefs();
  const data=payload(),name='lecteur-data.json';
  try{
   const dl=window.claude&&claude.use?await claude.use('downloads'):null;
@@ -1485,7 +1487,7 @@ async function boot(){
  }catch(e){}
  const cleaned=cleanLib();
  lastSnap=snap();
- if(cleaned){lastSnap='';save()}
+ if(cleaned)idbSoon(); /* keep the original date: a migrated old copy must never win over newer data */
  render();restoreProg();readSetup();
  ghOn()&&!isMobile()?ghStart():loadRemote();
  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
