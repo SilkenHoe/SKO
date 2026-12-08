@@ -1,6 +1,6 @@
 {
  "v": 2,
- "savedAt": 1796741085161,
+ "savedAt": 1796741118397,
  "lib": [
   {
    "scenario": "A Debt In Flesh",
@@ -2099,7 +2099,7 @@
    "sec": [
     {
      "name": "Amelia Blackwood",
-     "sub": "teacher",
+     "sub": "headmistress",
      "img": "https://i.imgur.com/A6rYwxR.gif",
      "fields": "gender: female\nhair length: long, worn up\nhair colour: dark brown\nheight: 6'0\" (182 cm)\nbust size: B cup\nbody type: slim",
      "desc": "",
